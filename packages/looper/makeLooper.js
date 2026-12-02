@@ -136,15 +136,28 @@ var makeLooper = function(opts){
         currentLine = null;
     };
     var installListeners = function(){
-        // var t = new ps.Tool();
         var t = new graphics.paperScope.Tool();
         t.minDistance = 3;
         t.onMouseDown = function(e){ 
-            newLine(now(), periods); 
-            drawPoint(e.point.x,e.point.y, now());
+            // newLine(now(), periods); 
+            // drawPoint(e.point.x,e.point.y, now());
+            console.log('pp', e.point.x, e.point.y);
         };
+        graphicsConfig.canvas.addEventListener('mousedown', e => {
+            console.log(e.layerX, e.layerY);
+            newLine(now(), periods); 
+            drawPoint(e.layerX, e.layerY, now());
+
+        });
+        // TODO: implement with canvas event listener
+        // and take into account the minDistance parameter
         t.onMouseDrag = function(e){ drawPoint(e.point.x,e.point.y, now()); };
-        t.onMouseUp = function(){ completeLine(now()); };
+        t.onMouseUp = function(){
+            // completeLine(now()); 
+        };
+        graphicsConfig.canvas.addEventListener('mouseup', e => {
+            completeLine(now()); 
+        });
     };
     
     var now = function(){ 
@@ -206,7 +219,7 @@ var makeLooper = function(opts){
         // colored background to make gif exporting work
         graphics.setBackgroundColor(config.backgroundColor);
         scale(dimension);
-        graphics.paperScope.view.draw();
+        graphics.draw();
     };
     
     /** Scale the animation to maximum size within available width & height.*/ 
@@ -228,51 +241,24 @@ var makeLooper = function(opts){
         return {width: availableWidth, height: availableHeight};
     }
 
-   
     var redrawAll = async function(time){
-        // ps.activate();
-
-        if(!foreground && state.foregroundUrl) {
-            foreground = await createForeground(state.foregroundUrl);
+        if(!foreground && state.foregroundUrl){
+            await graphics.setForeground(state.foregroundUrl);
+            foreground = true;
         }
         redrawAllLines(time)
-        foreground?.bringToFront();
-        graphics.paperScope.view.draw();
+        graphics.draw();
     };
 
     var redrawAllLines = function(time){
-        // ps.activate();
         state.lines.forEach(function(line){
             line.redraw(time);
         });
     };
 
-    const createImageFromUrl = function(url) {
-        return new Promise(function(resolve, reject){
-            const image = new ps.Raster(url);
-            image.visible = false;
-            image.onLoad = () => resolve(image);
-            image.onError = reject;
-        });
-    };
-
-    var createForeground = async function(foregroundUrl){
-        if (foregroundUrl) {
-            const foreground =
-                  await createImageFromUrl(foregroundUrl);
-            foreground.position = ps.view.center;
-            const { width, height } = ps.view.size;
-            const scaleWidth = width / foreground.width
-            const scaleHeight = height / foreground.height
-            foreground.scale(Math.min(scaleWidth, scaleHeight))
-            foreground.visible = true
-            return foreground
-        }
-    }
-
     var start = async function(){
         console.log('start');
-        graphics.paperScope.activate();
+        graphics.activate();
         stopped = false;
         var render = async function(){
             var time = timeKeeper.getTime(Date.now());

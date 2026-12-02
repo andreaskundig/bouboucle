@@ -64,9 +64,37 @@ export class PaperJsGraphics {
     return this.background?.fillColor;
   }
 
-  setZoom(zoom){
-
+  activate(){
+    this.paperScope.activate();
   }
+
+  draw() {
+    this.foreground?.bringToFront();
+    this.paperScope.view.draw();
+  }
+
+  async createImageFromUrl(url) {
+    return new Promise((resolve, reject) => {
+      const image = new this.paperScope.Raster(url);
+      image.visible = false;
+      image.onLoad = () => resolve(image);
+      image.onError = reject;
+    });
+  };
+
+  //TODO move to graphics
+  async setForeground(foregroundUrl) {
+    if (foregroundUrl) {
+      this.foreground = await this.createImageFromUrl(foregroundUrl);
+      this.foreground.position = this.paperScope.view.center;
+      const { width, height } = this.paperScope.view.size;
+      const scaleWidth = width / this.foreground.width
+      const scaleHeight = height / this.foreground.height
+      this.foreground.scale(Math.min(scaleWidth, scaleHeight))
+      this.foreground.visible = true
+    }
+  }
+
 }
 
 export class PaperJsLine {
