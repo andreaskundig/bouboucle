@@ -28,8 +28,8 @@ var makeLooper = function(opts){
     
     var init = function(thePeriods, dimension, foregroundUrl){
         state = {lines: [], foregroundUrl},
-        state.width = dimension.width;
-        state.height = dimension.height;
+        state.width = dimension.width;      // initial width
+        state.height = dimension.height;    // initial height
         availableWidth = dimension.width;
         availableHeight = dimension.height;
         timeKeeper.reset();
@@ -199,7 +199,7 @@ var makeLooper = function(opts){
         timeKeeper.setBeat(theBeat || 2000);
         // ps = new graphicsConfig.paper.PaperScope();
         // ps.setup(graphicsConfig.canvas);
-        graphics = new PaperJsGraphics(graphicsConfig);
+        graphics = new PaperJsGraphics(graphicsConfig, dimension);
         if(!config.readonly){
             installListeners();
         }
@@ -210,9 +210,6 @@ var makeLooper = function(opts){
     };
     
     /** Scale the animation to maximum size within available width & height.*/ 
-    //TODO move this to PaperJsGraphics
-    //TODO replace every access to background with calls to graphics,
-    // because background stays null now
     var scale = function(newAvailableSize){
         if(newAvailableSize){
             availableWidth = newAvailableSize.width;
@@ -221,18 +218,9 @@ var makeLooper = function(opts){
         const { width, height } =
               reconcileDimensions({width: availableWidth,
                                   height: availableHeight},
-                                  getRatio())
+                                  getRatio());
         const zoom = width / state.width;
-        graphics.paperScope.activate();
-        graphics.paperScope.view.zoom = zoom;
-        var center = new graphicsConfig.paper.Point(
-            graphicsConfig.canvas.width/2/zoom / graphics.paperScope.view.pixelRatio,
-            graphicsConfig.canvas.height/2/zoom / graphics.paperScope.view.pixelRatio);
-        graphics.paperScope.view.center = center;
-        graphics.paperScope.view.viewSize = new graphicsConfig.paper.Size(width, height);    
-        var backgroundColor = graphics.getBackgroundColor();
-        graphics.setBackgroundColor(backgroundColor);
-        
+        graphics.scale(zoom);
     };
 
     var getDimension = function(){
@@ -240,24 +228,7 @@ var makeLooper = function(opts){
         return {width: availableWidth, height: availableHeight};
     }
 
-    // var setBackground = function(backgroundColor){
-    //     // ps.activate();
-    //     graphics.paperScope.activate();
-    //     if(backgroundColor){
-    //         var newBackground = new graphics.paperScope.Path.Rectangle(graphics.paperScope.view.bounds);
-    //         newBackground.fillColor = backgroundColor;
-    //         if(background){
-    //             background.replaceWith(newBackground);
-    //         }
-    //         background = newBackground;
-    //     }else{
-    //         if(background){
-    //             background.remove();
-    //             background = null;
-    //         }
-    //     }
-    // };
-    
+   
     var redrawAll = async function(time){
         // ps.activate();
 

@@ -14,9 +14,14 @@
 // };
 
 export class PaperJsGraphics {
-  constructor(graphicsConfig){
-    this.paperScope = new graphicsConfig.paper.PaperScope()
+  constructor(graphicsConfig, dimension){
+    const {width, height} = dimension;
+    this.paper = graphicsConfig.paper;
+    this.paperScope = new this.paper.PaperScope();
     this.paperScope.setup(graphicsConfig.canvas);
+    this.canvas = graphicsConfig.canvas;
+    this.initialWidth = width; 
+    this.initialHeight = height;
   }
 
   makeLine(color, strokeWidth){
@@ -38,6 +43,21 @@ export class PaperJsGraphics {
         this.background = null;
       }
     }
+  }
+
+  scale(zoom) {
+    const width = zoom * this.initialWidth;
+    const height = zoom * this.initialHeight;
+
+    this.paperScope.activate();
+    this.paperScope.view.zoom = zoom;
+    var center = new this.paper.Point(
+      this.canvas.width / 2 / zoom / this.paperScope.view.pixelRatio,
+      this.canvas.height / 2 / zoom / this.paperScope.view.pixelRatio);
+    this.paperScope.view.center = center;
+    this.paperScope.view.viewSize = new this.paper.Size(width, height);
+    var backgroundColor = this.getBackgroundColor();
+    this.setBackgroundColor(backgroundColor);
   }
 
   getBackgroundColor(){
