@@ -4,7 +4,7 @@
   "version": "0.0.7",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "tsc --noEmit && vite build && mkdirp ./dist/elements/ && cp -r ./src/elements/videos ./dist/videos",
     "preview": "vite preview"
   },
